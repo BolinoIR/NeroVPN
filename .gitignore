@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+*.cache
+
+# Runtime logs
+*.log
+NeroVPN-tun2socks.log
+
+# Local workspace / reverse engineering inputs
+apks/
+work/
+ext/
+tools/downloads/
+*.apk
+*.xapk
+
+# OS / editor
+.vs/
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+
+# Publish artifacts
+*.zip
+*.7z
+*.msix
+*.appx
+*.nupkg

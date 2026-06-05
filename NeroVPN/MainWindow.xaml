@@ -1,0 +1,721 @@
+<Window x:Class="NeroVPN.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NeroVPN"
+        Height="780"
+        Width="1180"
+        MinHeight="680"
+        MinWidth="980"
+        Icon="Assets/logo.ico"
+        Background="#06090D"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+    <Window.Resources>
+        <SolidColorBrush x:Key="InkBrush" Color="#F5F7FA" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#93A0AE" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#0E141A" />
+        <SolidColorBrush x:Key="RaisedBrush" Color="#121A22" />
+        <SolidColorBrush x:Key="LineBrush" Color="#23303B" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#21D07A" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#153B2B" />
+
+        <Style TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#06100B" />
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.9" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Opacity" Value="0.74" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.46" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Background" Value="#17212A" />
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Foreground" Value="#FFCDD2" />
+            <Setter Property="Background" Value="#2B171A" />
+        </Style>
+
+        <Style x:Key="ConnectButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="176" />
+            <Setter Property="Height" Value="176" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse Fill="#10251B" Stroke="#1C4D36" StrokeThickness="12" />
+                            <Ellipse Fill="{TemplateBinding Background}" Margin="18" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.92" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Opacity" Value="0.78" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.46" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="AutoGenerateColumns" Value="False" />
+            <Setter Property="CanUserAddRows" Value="False" />
+            <Setter Property="CanUserDeleteRows" Value="False" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="SelectionMode" Value="Single" />
+            <Setter Property="SelectionUnit" Value="FullRow" />
+            <Setter Property="RowHeight" Value="46" />
+            <Setter Property="Background" Value="#0B1117" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#18232D" />
+            <Setter Property="VerticalGridLinesBrush" Value="#0B1117" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#101820" />
+            <Setter Property="Foreground" Value="#95A3B2" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="BorderBrush" Value="#18232D" />
+        </Style>
+
+        <Style TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="DataGridRow">
+            <Setter Property="Background" Value="#0B1117" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#121C25" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#173524" />
+                    <Setter Property="Foreground" Value="#FFFFFF" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="18,9" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabChrome"
+                                Background="#111922"
+                                CornerRadius="8"
+                                Margin="0,0,8,8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabChrome" Property="Background" Value="#1B3E2B" />
+                                <Setter Property="Foreground" Value="#EFFFF6" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+    <Grid x:Name="ShellContent" Margin="28" Opacity="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="64"
+                        Height="64"
+                        CornerRadius="14"
+                        Background="#FFFFFF"
+                        BorderBrush="#2D3742"
+                        BorderThickness="1">
+                    <Image Source="Assets/logo.png"
+                           Width="48"
+                           Height="48"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="NeroVPN"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource InkBrush}" />
+                    <TextBlock x:Name="CatalogSummaryText"
+                               Text="Loading merged server catalog..."
+                               FontSize="13"
+                               Foreground="{StaticResource MutedBrush}"
+                               Margin="2,4,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Padding="14,9"
+                        CornerRadius="8"
+                        Background="{StaticResource AccentSoftBrush}"
+                        BorderBrush="#245A3D"
+                        BorderThickness="1"
+                        Margin="0,0,10,0">
+                    <TextBlock x:Name="WintunText"
+                               Text="Checking adapter"
+                               FontWeight="SemiBold"
+                               Foreground="#C6FFE0" />
+                </Border>
+                <Border Padding="14,9"
+                        CornerRadius="8"
+                        Background="#121A22"
+                        BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1">
+                    <TextBlock x:Name="StatusText"
+                               Text="Starting"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource InkBrush}" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="24">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="CURRENT ROUTE"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="#71808F" />
+                        <TextBlock x:Name="SelectedNameText"
+                                   Text="None"
+                                   FontSize="27"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{StaticResource InkBrush}"
+                                   Margin="0,8,0,0" />
+                        <TextBlock x:Name="SelectedDetailText"
+                                   Text="Choose a server to prepare NeroVPN."
+                                   FontSize="13"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+
+                    <Grid Grid.Row="1"
+                          x:Name="ConnectButtonHost"
+                          Width="236"
+                          Height="236"
+                          HorizontalAlignment="Center"
+                          Margin="0,8,0,4">
+                        <Ellipse x:Name="ConnectGlow"
+                                 Width="220"
+                                 Height="220"
+                                 Fill="#1421D07A"
+                                 Stroke="#4A21D07A"
+                                 StrokeThickness="2"
+                                 Opacity="0"
+                                 IsHitTestVisible="False">
+                            <Ellipse.Effect>
+                                <BlurEffect Radius="16" />
+                            </Ellipse.Effect>
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform ScaleX="0.9" ScaleY="0.9" CenterX="110" CenterY="110" />
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Canvas x:Name="ConnectParticleLayer"
+                                Width="236"
+                                Height="236"
+                                Visibility="Collapsed"
+                                IsHitTestVisible="False">
+                            <Ellipse x:Name="ParticleOne" Width="9" Height="9" Canvas.Left="114" Canvas.Top="114" Fill="#B821D07A" Opacity="0">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="5" />
+                                </Ellipse.Effect>
+                                <Ellipse.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform X="0" Y="0" />
+                                    </TransformGroup>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="ParticleTwo" Width="7" Height="7" Canvas.Left="115" Canvas.Top="115" Fill="#A8A8FFD8" Opacity="0">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="4" />
+                                </Ellipse.Effect>
+                                <Ellipse.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform X="0" Y="0" />
+                                    </TransformGroup>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="ParticleThree" Width="11" Height="11" Canvas.Left="113" Canvas.Top="113" Fill="#8C21D07A" Opacity="0">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="7" />
+                                </Ellipse.Effect>
+                                <Ellipse.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform X="0" Y="0" />
+                                    </TransformGroup>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="ParticleFour" Width="6" Height="6" Canvas.Left="116" Canvas.Top="116" Fill="#CCD9FFE9" Opacity="0">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="4" />
+                                </Ellipse.Effect>
+                                <Ellipse.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform X="0" Y="0" />
+                                    </TransformGroup>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="ParticleFive" Width="8" Height="8" Canvas.Left="114" Canvas.Top="114" Fill="#A621D07A" Opacity="0">
+                                <Ellipse.Effect>
+                                    <BlurEffect Radius="5" />
+                                </Ellipse.Effect>
+                                <Ellipse.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="1" ScaleY="1" />
+                                        <TranslateTransform X="0" Y="0" />
+                                    </TransformGroup>
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Canvas>
+                        <Button x:Name="ConnectButton"
+                                Content="CONNECT"
+                                Style="{StaticResource ConnectButtonStyle}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RenderTransformOrigin="0.5,0.5"
+                                Click="ConnectButton_Click">
+                            <Button.RenderTransform>
+                                <ScaleTransform ScaleX="1" ScaleY="1" />
+                            </Button.RenderTransform>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel Grid.Row="2">
+                        <Border Background="{StaticResource RaisedBrush}"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="15"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Route"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock x:Name="EndpointText"
+                                           Text="Not selected"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource InkBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource RaisedBrush}"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="15"
+                                Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Protocol"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock x:Name="ProtocolText"
+                                           Text="Not selected"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource InkBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource RaisedBrush}"
+                                BorderBrush="{StaticResource LineBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="15">
+                            <StackPanel>
+                                <TextBlock Text="Latency"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock x:Name="PingText"
+                                           Text="Not pinged"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource InkBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Grid Grid.Row="3" Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="PingSelectedButton"
+                                Content="Ping"
+                                Style="{StaticResource GhostButton}"
+                                Click="PingSelectedButton_Click" />
+                        <Button Grid.Column="2"
+                                x:Name="DisconnectButton"
+                                Content="Disconnect"
+                                Style="{StaticResource DangerButton}"
+                                Click="DisconnectButton_Click" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2"
+                    Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Server List"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource InkBrush}" />
+                            <TextBlock Text="GoFly catalog stays isolated from SpeedTop, Viva, and VeePN."
+                                       FontSize="13"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                x:Name="PingGoFlyButton"
+                                Content="Ping GoFly"
+                                Style="{StaticResource GhostButton}"
+                                Click="PingGoFlyButton_Click" />
+                        <Button Grid.Column="3"
+                                x:Name="PingExternalButton"
+                                Content="Ping External"
+                                Style="{StaticResource GhostButton}"
+                                Click="PingExternalButton_Click" />
+                    </Grid>
+
+                    <TabControl Grid.Row="1">
+                        <TabItem Header="GoFly">
+                            <DataGrid x:Name="GoFlyGrid"
+                                      SelectionChanged="ServerGrid_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="2*" />
+                                    <DataGridTextColumn Header="Location" Binding="{Binding Location}" Width="2*" />
+                                    <DataGridTextColumn Header="Route" Binding="{Binding ProtectedEndpointDisplay}" Width="120" />
+                                    <DataGridTemplateColumn Header="Ping" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding PingText}"
+                                                           Foreground="{Binding PingBrush}"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                        <TabItem Header="External">
+                            <DataGrid x:Name="ExternalGrid"
+                                      SelectionChanged="ServerGrid_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="105" />
+                                    <DataGridTextColumn Header="Server" Binding="{Binding Name}" Width="2*" />
+                                    <DataGridTextColumn Header="Location" Binding="{Binding Location}" Width="2*" />
+                                    <DataGridTextColumn Header="Route" Binding="{Binding ProtectedEndpointDisplay}" Width="120" />
+                                    <DataGridTemplateColumn Header="Ping" Width="120">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding PingText}"
+                                                           Foreground="{Binding PingBrush}"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                        <TabItem Header="Traffic">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <UniformGrid Grid.Row="0"
+                                             Columns="5"
+                                             Margin="0,0,0,12">
+                                    <Border Background="{StaticResource RaisedBrush}"
+                                            BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12"
+                                            Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="IP"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock x:Name="IpText"
+                                                       Text="Disconnected"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource RaisedBrush}"
+                                            BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12"
+                                            Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="DL/s"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock x:Name="DownloadRateText"
+                                                       Text="0 B/s"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       FontSize="15"
+                                                       FontWeight="Bold"
+                                                       Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource RaisedBrush}"
+                                            BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12"
+                                            Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="UL/s"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock x:Name="UploadRateText"
+                                                       Text="0 B/s"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       FontSize="15"
+                                                       FontWeight="Bold"
+                                                       Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource RaisedBrush}"
+                                            BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12"
+                                            Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Total DL"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock x:Name="TotalDownloadText"
+                                                       Text="0 B"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       FontSize="15"
+                                                       FontWeight="Bold"
+                                                       Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{StaticResource RaisedBrush}"
+                                            BorderBrush="{StaticResource LineBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="12">
+                                        <StackPanel>
+                                            <TextBlock Text="Total UL"
+                                                       Foreground="{StaticResource MutedBrush}"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock x:Name="TotalUploadText"
+                                                       Text="0 B"
+                                                       Foreground="{StaticResource InkBrush}"
+                                                       FontSize="15"
+                                                       FontWeight="Bold"
+                                                       Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
+
+                                <DataGrid Grid.Row="1"
+                                          x:Name="PeerGrid">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Address" Binding="{Binding Address}" Width="3*" />
+                                        <DataGridTextColumn Header="Download" Binding="{Binding Download}" Width="130" />
+                                        <DataGridTextColumn Header="Upload" Binding="{Binding Upload}" Width="130" />
+                                        <DataGridTextColumn Header="Total" Binding="{Binding Total}" Width="130" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2"
+                Background="#0B1117"
+                BorderBrush="{StaticResource LineBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,10"
+                Margin="0,16,0,0">
+            <TextBlock x:Name="BackendText"
+                       Text="Windows adapter mode is ready. Select any row and NeroVPN will attach the tunnel."
+                       Foreground="{StaticResource MutedBrush}"
+                       FontSize="12"
+                       TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+
+    <Grid x:Name="SplashOverlay" Background="#06090D">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="112"
+                    Height="112"
+                    CornerRadius="24"
+                    Background="#FFFFFF"
+                    HorizontalAlignment="Center">
+                <Image Source="Assets/logo.png"
+                       Width="82"
+                       Height="82"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="NeroVPN"
+                       Foreground="{StaticResource InkBrush}"
+                       FontSize="34"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,18,0,0" />
+            <TextBlock Text="Preparing secure routes"
+                       Foreground="{StaticResource MutedBrush}"
+                       FontSize="13"
+                       HorizontalAlignment="Center"
+                       Margin="0,6,0,0" />
+            <ProgressBar Width="210"
+                         Height="4"
+                         IsIndeterminate="True"
+                         Foreground="{StaticResource AccentBrush}"
+                         Background="#17212A"
+                         BorderThickness="0"
+                         Margin="0,22,0,0" />
+        </StackPanel>
+    </Grid>
+    </Grid>
+</Window>
